@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnapQuest - Adjust</title>
+  <link rel="stylesheet" href="/css/classroomstrip.css">
+  <style>
+    .photo-container {
+      margin: 20px;
+      display: inline-block;
+      position: relative;
+    }
+    .photo-wrapper {
+      position: relative;
+      border: 2px solid white;
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 10px;
+    }
+    .photo-wrapper img {
+      max-width: 300px;
+      display: block;
+      transform-origin: center;
+    }
+    .control-panel {
+      margin-top: 20px;
+      padding: 10px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body class="purple">
+  <h1>Adjust Your Photos</h1>
+  
+  <div class="photostrip">
+    <div class="strip">
+      <% for(var i=0; i<photos.length; i++) { %>
+        <div class="photo-container" id="container-<%= i %>">
+          <img src="<%= photos[i] %>" alt="Photo <%= i + 1 %>" id="photo-<%= i %>">
+        </div>
+      <% } %>
+      <div class="strip-caption">Location: <%= location %></div>
+    </div>
+  </div>
+
+  <div class="control-panel">
+    <p>Drag photos to move, use corner handles to resize, and center handle to rotate</p>
+  </div>
+
+  <div class="buttons">
+    <button id="retakeBtn">Retake Photos</button>
+    <button id="saveBtn">Save Adjustments</button>
+  </div>
+
+  <form id="adjustmentForm" action="/saveAdjustments-classroom" method="POST" enctype="multipart/form-data" style="display:none;">
+    <input type="hidden" name="location" value="<%= location %>">
+    <input type="hidden" name="sessionId" value="<%= sessionId || '' %>">
+  </form>
+
+  <script src="/js/photo-adjuster.js"></script>
+  <script>
+    (function(){
+      const currentLocation = "<%= location %>";
+      const currentSessionId = "<%= sessionId || '' %>";
+
+      document.addEventListener('DOMContentLoaded', async () => {
+        try {
+          const imgs = Array.from(document.querySelectorAll('.photostrip .strip img'));
+          console.log('Adjust page sessionId=', currentSessionId, 'found images=', imgs.length);
+
+          await Promise.all(imgs.map(img => new Promise(resolve => {
+            if (img.complete && img.naturalWidth) return resolve();
+            img.addEventListener('load', () => resolve());
+            img.addEventListener('error', () => resolve());
+          })));
+
+          const adjusters = [];
+          imgs.forEach((img, i) => {
+            const container = document.getElementById('container-' + i);
+            if (!container) return console.warn('Missing container for image', i);
+            try {
+              adjusters.push(new PhotoAdjuster(img, 'container-' + i));
+            } catch (err) {
+              console.error('Failed to create PhotoAdjuster for', i, err);
+            }
+          });
+
+          const retakeBtn = document.getElementById('retakeBtn');
+          const saveBtn = document.getElementById('saveBtn');
+          if (retakeBtn) {
+            retakeBtn.addEventListener('click', () => {
+              const sid = currentSessionId || 'new';
+              retakeBtn.disabled = true;
+              // go back to the classroom photo flow
+              window.location.href = '/photo-classroom?location=' + encodeURIComponent(currentLocation) + '&session_id=' + encodeURIComponent(sid);
+            });
+          }
+
+          if (saveBtn) {
+            saveBtn.addEventListener('click', async () => {
+              saveBtn.disabled = true;
+              saveBtn.textContent = 'Saving...';
+              const form = document.getElementById('adjustmentForm');
+              const formData = new FormData(form);
+
+              for (let i = 0; i < adjusters.length; i++) {
+                try {
+                  const blob = await adjusters[i].getAdjustedImage();
+                  console.log('Appending adjusted blob', i, blob && blob.size);
+                  formData.append('adjustedPhotos', blob, `adjusted-${i}.jpg`);
+                } catch (err) {
+                  console.error('Failed generating adjusted image for', i, err);
+                }
+              }
+
+              try {
+                // Use form.action so endpoint can be changed in server without editing client
+                const action = form.action || '/saveAdjustments-classroom';
+                const response = await fetch(action, { method: 'POST', body: formData });
+
+                const contentType = (response.headers.get('content-type') || '').toLowerCase();
+                if (contentType.includes('application/json')) {
+                  const json = await response.json();
+                  if (json && json.redirect) {
+                    window.location.href = json.redirect;
+                    return;
+                  }
+                } else {
+                  // Server returned non-JSON (likely HTML error). Log and show first part for debugging.
+                  const text = await response.text();
+                  console.error('saveAdjustments: server returned non-JSON response:', text.slice(0, 1000));
+                  alert('Server error saving adjustments (see console).');
+                }
+
+                // Fallback: if response OK but no JSON redirect, go to printing with sessionId
+                if (response.ok) {
+                  const sid = currentSessionId || '';
+                  const q = sid ? '?sessionId=' + encodeURIComponent(sid) : '';
+                  window.location.href = '/printing' + q;
+                } else {
+                  saveBtn.disabled = false;
+                  saveBtn.textContent = 'Save Adjustments';
+                  alert('Error saving adjustments');
+                }
+              } catch (err) {
+                console.error('Save adjustments failed', err);
+                alert('Error saving adjustments (network/server).');
+                saveBtn.disabled = false;
+                saveBtn.textContent = 'Save Adjustments';
+              }
+            });
+          }
+        } catch (outerErr) {
+          console.error('Adjust page init failed', outerErr);
+        }
+      });
+    })();
+  </script>
+
+</body>
+</html>

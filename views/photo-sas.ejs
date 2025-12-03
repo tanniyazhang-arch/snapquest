@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnapQuest - Session</title>
+  <link rel="stylesheet" href="/css/sasstrip.css">
+</head>
+<body class="purple center">
+  <h2><%= location %> — Template: <%= template %></h2>
+
+  <div class="camera-frame">
+    <video id="video" autoplay></video>
+    <canvas id="canvas" width="640" height="480" hidden></canvas>
+    <div id="countdown" class="countdown">3</div>
+  </div>
+
+  <!-- Show photostrip frame on the side so it remains when retaking photos -->
+  <div class="photostrip-preview">
+    <div class="strip">
+      <% for(var i=0; i < (typeof totalPhotos !== 'undefined' ? totalPhotos : 3); i++) { %>
+        <div class="photo-container">
+          <% if (typeof photos !== 'undefined' && photos[i]) { %>
+            <img src="<%= photos[i] %>" alt="photo <%= i+1 %>">
+          <% } else { %>
+            <img src="/css/placeholder.png" alt="placeholder">
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <form id="photoForm" action="/savePhotos-sas" method="POST" enctype="multipart/form-data">
+    <input type="hidden" name="location" value="<%= location %>">
+    <input type="hidden" name="template" value="<%= template %>">
+    <input type="hidden" name="totalPhotos" value="<%= typeof totalPhotos !== 'undefined' ? totalPhotos : 3 %>">
+    <% if (typeof sessionId !== 'undefined') { %>
+      <input type="hidden" name="sessionId" value="<%= sessionId %>">
+    <% } %>
+  </form>
+
+  <div id="flash"></div>
+
+  <script src="/js/camera.js"></script>
+</body>
+</html>

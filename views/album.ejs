@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnapQuest - Album</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="purple center">
+  <h1>Album</h1>
+  <div class="album">
+    <% for (var i = 0; i < photos.length; i++) {
+         var p = photos[i] || {};
+         var loc = (p.location || '').toString().toLowerCase();
+         var templateStyle = '';
+         if (loc === 'sas') templateStyle = 'background: linear-gradient(180deg, #ffffb7 0%, #ffdd3c 100%) !important;';
+         else if (loc === 'classroom') templateStyle = 'background: linear-gradient(180deg, #00FF87 0%, #60EFFF 100%) !important;';
+    %>
+      <div class="strip" style="<%= templateStyle %>">
+        <% if (p.photo1) { %><img src="<%= p.photo1 %>" alt="photo1"><% } %>
+        <% if (p.photo2) { %><img src="<%= p.photo2 %>" alt="photo2"><% } %>
+        <% if (p.photo3) { %><img src="<%= p.photo3 %>" alt="photo3"><% } %>
+        <small><%= p.location || 'unknown' %> - <%= p.createdAt || '' %></small>
+      </div>
+    <% } %>
+  </div>
+  <button onclick="window.location.href='/'">Home</button>
+</body>
+</html>

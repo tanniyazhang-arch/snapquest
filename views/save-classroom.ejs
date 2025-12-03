@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnapQuest - Save</title>
+  <link rel="stylesheet" href="/css/classroomstrip.css">
+  <style>
+  .photo-wrapper {
+    border-color: transparent;
+}
+.strip .photo-container {
+    margin: -10px 0;
+}
+.center {
+    justify-content: normal;
+}
+  </style></head>
+<body class="purple center save">
+  <h1>Photos saved successfully!</h1>
+  <div class="photostrip">
+    <div class="strip">
+      <% if (photos && photos.length) { %>
+        <% photos.forEach(function(p){ %>
+          <div class="photo-container">
+            <div class="photo-wrapper">
+              <img src="<%= p %>">
+            </div>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <p>No photos to show.</p>
+      <% } %>
+    </div>
+  </div>
+
+  <div style="margin-top:20px;padding-bottom: 100px;">
+    <button onclick="window.location.href='/album'" style="border: 3px solid #c34b7b;">View Album</button>
+    <button onclick="window.location.href='/'" style="
+    border: 3px solid #c34b7b;
+    background-color: white;
+    color: #c34b7b;
+    /* height: 38px; */
+">Home</button>
+  </div>
+</body>
+</html>

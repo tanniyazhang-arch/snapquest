@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnapQuest - Start</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="purple center">
+  <h2>Location: <%= location %></h2>
+  <p>Template selected: <%= template %></p>
+
+  <form action="/photo" method="GET">
+    <input type="hidden" name="location" value="<%= location %>">
+    <input type="hidden" name="template" value="<%= template %>">
+    <button type="submit">Start</button>
+  </form>
+</body>
+</html>

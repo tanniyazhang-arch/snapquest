@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnapQuest - Home</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="purple center">
+  <h1>SnapQuest</h1>
+  <form id="locationForm" action="/landing" method="POST" class="form">
+    <input type="text" id="tan" name="location" placeholder="Enter location" required>
+    <input type="hidden" name="latitude" id="latitude">
+    <input type="hidden" name="longitude" id="longitude">
+    <button type="submit">Enter</button>
+  </form>
+
+  <script>
+    // javascript
+    // Simple nearest-location helper using Haversine formula
+
+    const savedLocations = [
+      { name: 'classroom', lat: -6.1896346, lon: 106.8224859 },
+      { name: 'sas',        lat: -6.1891588, lon: 106.8225805 }
+    ];
+
+    function haversineDistance(lat1, lon1, lat2, lon2) {
+      const toRad = deg => deg * Math.PI / 180;
+      const R = 6371e3; // Earth radius in meters
+      const φ1 = toRad(lat1), φ2 = toRad(lat2);
+      const Δφ = toRad(lat2 - lat1), Δλ = toRad(lon2 - lon1);
+      const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+                Math.cos(φ1) * Math.cos(φ2) *
+                Math.sin(Δλ/2) * Math.sin(Δλ/2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c; // distance in meters
+    }
+
+    function closestLocation(lat, lon) {
+      if (typeof lat !== 'number' || typeof lon !== 'number') return null;
+      let best = null;
+      for (const loc of savedLocations) {
+        const d = haversineDistance(lat, lon, loc.lat, loc.lon);
+        if (!best || d < best.dist) best = { name: loc.name, dist: d };
+      }
+      return best; // { name, dist }
+    }
+
+
+    document.addEventListener('DOMContentLoaded', () => {
+      if ("geolocation" in navigator) {
+        // Example usage with navigator.geolocation
+        navigator.geolocation.getCurrentPosition(position => {
+          const lat = position.coords.latitude;
+          const lon = position.coords.longitude;
+
+          // optional: keep the inputs updated
+          const latEl = document.getElementById('latitude');
+          const lonEl = document.getElementById('longitude');
+          if (latEl) latEl.value = lat;
+          if (lonEl) lonEl.value = lon;
+
+          const nearest = closestLocation(lat, lon);
+          if (nearest) {
+            const out = document.getElementById('tan');
+            if (out) out.value = nearest.name; // sets 'tan' to the closest location name
+          }
+        }, err => {
+          console.error('Geolocation error', err);
+        });
+      }
+    });
+
+  </script>
+</body>
+</html>
+
+<!-- dsg studio:
+Latitude: -6.1896346
+Longitude: 106.8224859
+
+sas:
+Latitude: -6.1891588
+Longitude: 106.8225805 -->

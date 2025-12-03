@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SnapQuest - Saved</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f7f7f7; color:#222; padding:20px; }
+    .thumb { max-width:200px; margin:8px; border:1px solid #ccc; background:#fff; padding:4px; display:inline-block; vertical-align:top; }
+    .actions { margin-top:20px; }
+  </style>
+</head>
+<body>
+  <h1>Saved Photos</h1>
+
+  <% if (Array.isArray(photos) && photos.length) { %>
+    <% photos.forEach(function(p){ %>
+      <div class="thumb">
+        <img src="<%= p %>" alt="photo" style="max-width:180px; display:block;">
+      </div>
+    <% }) %>
+  <% } else if (typeof photos === 'string' && photos) { %>
+    <div class="thumb">
+      <img src="<%= photos %>" alt="photo" style="max-width:180px; display:block;">
+    </div>
+  <% } else { %>
+    <p>No photos to display.</p>
+  <% } %>
+
+  <div class="actions">
+    <a href="/">Home</a> | <a href="/album">Album</a>
+  </div>
+</body>
+</html>
+```// filepath: c:\Users\tan\OneDrive\snapquest\views\save.ejs
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SnapQuest - Saved</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#f7f7f7; color:#222; padding:20px; }
+    .thumb { max-width:200px; margin:8px; border:1px solid #ccc; background:#fff; padding:4px; display:inline-block; vertical-align:top; }
+    .actions { margin-top:20px; }
+  </style>
+</head>
+<body>
+  <h1>Saved Photos</h1>
+
+  <% if (Array.isArray(photos) && photos.length) { %>
+    <% photos.forEach(function(p){ %>
+      <div class="thumb">
+        <img src="<%= p %>" alt="photo" style="max-width:180px; display:block;">
+      </div>
+    <% }) %>
+  <% } else if (typeof photos === 'string' && photos) { %>
+    <div class="thumb">
+      <img src="<%= photos %>" alt="photo" style="max-width:180px; display:block;">
+    </div>
+  <% } else { %>
+    <p>No photos to display.</p>
+  <% } %>
+
+  <div class="actions">
+    <a href="/">Home</a> | <a href="/album">Album</a>
+  </div>
+</body>
+</html>
